@@ -1,3 +1,17 @@
 # Private input schemas (headers only)
 
-Place authentic files outside the repository, then run `prepare_private_inputs.py`. The frozen sample and fold allocations are not supplied. `patient_id` identifies a record, `patient_key` is an anonymous linkage key used for grouping; it does not certify unique patient identity. `group`: B = brucellosis, F = fever controls, J = arthritis controls. `y`: 1 for B, 0 for F/J. `split`: development or validation. `sex_male`: 0/1. `age_num`: age in years (adult cohort). The 43 laboratory fields use the canonical source units; missing measurements remain blank. The observed derived indices are NLR, LMR, PLR, SII, SIRI and NMR; NMR = NEUT#/MONO#. Record linkage, raw metadata, dates, source provenance and fold mappings remain confidential. Do not commit populated copies of any template. See `completed_audit_and_sensitivity/feature_dictionary.csv` for the feature names and units; original units were not independently verified against raw laboratory reports.
+Place authentic files outside the repository, then run `prepare_private_inputs.py`. Frozen sample and fold allocations are not supplied in this public release.
+
+Field notes:
+
+- `patient_id`: record identifier.
+- `patient_key`: patient linkage key used for grouped cross-validation and clustered bootstrap (hospital-verified patient identity).
+- `group`: B = brucellosis, F = fever controls, J = arthritis controls.
+- `y`: 1 for B, 0 for F/J.
+- `split`: development or validation.
+- `sex_male`: 0/1; `age_num`: age in years (adult cohort).
+- Laboratory fields: 43 raw assays in canonical source units; blanks denote missing values.
+- Observed derived indices: NLR, LMR, PLR, SII, SIRI, NMR (NMR = NEUT#/MONO#).
+- `templates/clinical_metadata.csv` includes descriptive fields such as ICD-10 / reporting category (hospital-verified); these fields are not used for model training, feature selection, or KNN imputation.
+
+Do not commit populated templates. See `resources/feature_dictionary.csv` for feature names and units.

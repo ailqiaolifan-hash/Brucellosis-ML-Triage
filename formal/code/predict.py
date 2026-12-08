@@ -2,7 +2,7 @@
 """Forward predictions with an archived SINGLE model, without fitting.
 
 Input is canonical, observed/unfilled numeric data in the original laboratory
-units. Both stored branches use the 43-laboratory KNN donor panel, age_num and
+units. The locked primary model uses the 43-laboratory KNN donor panel, age_num and
 sex_male. Extra columns, outcomes and clinical metadata are never model inputs.
 Forward predictions for development records are NOT OOF predictions.
 """
@@ -24,11 +24,10 @@ from core import prob  # Also makes the archived core.Prep class available.
 
 
 def branch_paths(branch):
-    if branch == 'primary':
-        return (FORMAL / 'analysis/final/locked_model.joblib',
-                FORMAL / 'analysis/final/locked_primary.json')
-    return (FORMAL / 'analysis/exploratory_validation_selected/selected_single_model.joblib',
-            FORMAL / 'analysis/exploratory_validation_selected/selected_parameters_and_threshold.json')
+    if branch != 'primary':
+        raise ValueError('Public companion release supports only the primary locked model')
+    return (FORMAL / 'analysis/final/locked_model.joblib',
+            FORMAL / 'analysis/final/locked_primary.json')
 
 
 def predict_frame(frame, bundle):
@@ -61,7 +60,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument('--input', required=True, type=Path)
     ap.add_argument('--output', required=True, type=Path)
-    ap.add_argument('--branch', choices=['primary', 'exploratory'], default='primary')
+    ap.add_argument('--branch', choices=['primary'], default='primary')
     ap.add_argument('--subset', choices=['all', 'development', 'validation'], default='all')
     args = ap.parse_args()
     model_path, spec_path = branch_paths(args.branch)
@@ -87,7 +86,7 @@ def main():
              'output_sha256': hashlib.sha256(args.output.read_bytes()).hexdigest(),
              'analysis_branch': args.branch, 'records': len(frame), 'fit_performed': False,
              'classifier_features': bundle['features'], 'raw_laboratory_donor_count': len(bundle['preprocessor'].labs),
-             'warning_scope': 'Research model; forward development predictions are not OOF. Exploratory branch was selected using the same 450 records.'}
+             'warning_scope': 'Research model; forward development predictions are not OOF.'}
     args.output.with_suffix('.audit.json').write_text(json.dumps(audit, indent=2, ensure_ascii=False) + '\n')
     print(json.dumps({'status': 'complete', 'records': len(frame), 'output': str(args.output)}))
 

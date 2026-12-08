@@ -28,7 +28,7 @@ for f,v in derived.items():
     ratio_audit.append({'feature':f,'observed_comparable_n':int(both.sum()),'max_abs_delta':float(delta.max()) if len(delta) else None,'missing_mask_differences':int((old.isna()!=v.isna()).sum()),'undefined_or_missing_n':int(v.isna().sum())})
     assert (old.isna()==v.isna()).all() and np.allclose(old[both],v[both],rtol=1e-10,atol=1e-10),f
     d[f]=v
-dictionary=pd.read_csv(ROOT/'completed_audit_and_sensitivity/feature_dictionary.csv')
+dictionary=pd.read_csv(ROOT/'resources/feature_dictionary.csv')
 units=dictionary.set_index('feature').unit_reported_in_original_Table1.to_dict()
 units.update({'NLR':'ratio','LMR':'ratio','PLR':'ratio','NMR':'ratio','SII':'10^9/L','SIRI':'10^9/L'})
 normality_rows=[];test_rows=[]
@@ -116,7 +116,7 @@ for col in ['Control subgroup','Clinical diagnosis (translated)','ICD-10 / repor
 for col in ['CRP','ESR','procalcitonin','occupation','livestock_contact','unpasteurized_dairy','prior_antibiotics','disease_stage']:excluded.append({'variable':col,'status':'not_available_in_frozen_candidate_data','reason':'Not supplied as a verified modelingfield; actual availability or exclusionreason requiresauthor/hospitalconfirmation; highmissingness not assumed'})
 pd.DataFrame(excluded).to_csv(OUT/'excluded_variables.csv',index=False)
 for name in ['clinical_metadata_counts.csv','control_subgroup_counts.csv','care_setting_counts.csv','department_counts.csv','diagnosis_counts.csv','icd10_counts.csv','removed_records_audit.csv','wbc_tnc_review_flags.csv']:
-    if (ROOT/'completed_audit_and_sensitivity'/name).is_file(): shutil.copy2(ROOT/'completed_audit_and_sensitivity'/name,OUT/name)
+    if (ROOT/'resources'/name).is_file(): shutil.copy2(ROOT/'resources'/name,OUT/name)
 for name in ['clinical_metadata_availability.csv','care_setting_all_groups.csv','source_clinical_notes.json']:
     if (QA/name).is_file(): shutil.copy2(QA/name,OUT/name)
 prior=ROOT/'report_code/reference_builders/analysis/original_submission_missingness_limits.csv'

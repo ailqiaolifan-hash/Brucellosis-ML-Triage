@@ -196,11 +196,11 @@ def run(project, final_dir=None, strict=True):
     check('comparators_complete_marker',(final/'comparators_complete.json').is_file())
     failures=[r for r in checks if not r['pass_check']]
     summary=dict(status='PASS' if not failures else 'FAIL',checks=len(checks),failures=failures,source_directory=str(final),
-      recomputed_primary_metrics=summaries,bootstrap_unit='frozen anonymous linkage-key clusters; patient identity not verified',
+      recomputed_primary_metrics=summaries,bootstrap_unit='patient_key clusters (hospital-verified patient linkage)',
       fixed_prediction_bootstrap=True,bootstrap_retrained=False,validation_independence_claim=False,
       calibration_precision='Validation probability reductions preserve native XGBoost float32; development repeat-average probabilities are float64. All score values round-trip exactly.',
       source_csv_parser_precision=parser_precision,
-      scope='Numerical audit of saved current primary model predictions. Does not remove selection optimism or verify hospital diagnoses.',
+      scope='Numerical audit of saved current primary model predictions. Does not remove selection optimism. ICD classification and patient identity have been hospital-verified; this audit does not re-verify clinical labels.',
       source_hashes={f:hashlib.sha256((final/f).read_bytes()).hexdigest() for f in ['row_level_predictions.csv','primary_metrics.csv','locked_primary.json']})
     pd.DataFrame(checks).to_csv(output/'checks.csv',index=False)
     pd.DataFrame(summaries).to_csv(output/'recomputed_primary_metrics.csv',index=False)

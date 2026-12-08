@@ -376,7 +376,6 @@ def main():
             "No required k; coincidence with prior six features is permitted if fresh greedy/OneSE supports it",
             "Global XGBoost family selected by benchmark; nested results conditional on that family",
             "Primary averaged development OOF is postselection; previously examined450 is not a fresh independent test",
-            "Exploratory450-AUC-selected branch must remain separate and requires its own audit",
         ],
     }
     report = args.report or project / "qa" / ("audit_completed_selection.json" if args.context == "all" else f"audit_completed_selection_{args.context}.json")

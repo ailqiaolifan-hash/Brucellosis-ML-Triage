@@ -59,7 +59,7 @@ def explain_general(m,algorithm,mat,fs,p,training):
 def dca(out,V,p):
     y=V.y.to_numpy();ts=np.unique(np.r_[np.arange(.01,.81,.01),.075]);w=ts/(1-ts);obs=float(y.mean());boot=list(bootstrap_rows(y,NBOOT,BSEED,V.patient_key));rows=[]
     for pi,adj in [(obs,False)]+[(k,True) for k in [.01,.02,.05,.10,.20]]:
-        # Prior odds adjusted from DEVELOPMENT sampled prevalence, per prior project.
+        # Prior odds adjusted from DEVELOPMENT sampled prevalence.
         source=dca.source_pi; q=expit(logit(np.clip(p,1e-9,1-1e-9))+logit(pi)-logit(source)) if adj else p
         def calc(yy,pp,bp):return bp*(pp[yy==1,None]>=ts).mean(0)-(1-bp)*(pp[yy==0,None]>=ts).mean(0)*w
         vals=calc(y,q,pi);all0=pi-(1-pi)*w;bn=[];ba=[]

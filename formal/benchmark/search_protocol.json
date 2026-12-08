@@ -32,5 +32,5 @@
   "inner_folds_sha256": "cb6f17d04d41e5901772139b44e88c1f24f7ead6af663e5172888177399a2083",
   "final_algorithm_selection": "highest fresh mean outer ROC-AUC; ties original model order; pooled OOF secondary",
   "reduced_wide_trials": 100,
-  "time_validation": "not performed per prior instruction"
+  "time_validation": "not performed"
 }

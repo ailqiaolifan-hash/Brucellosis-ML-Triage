@@ -12,12 +12,12 @@
 /outputs/
 /qa/*
 !/qa/*.py
-/completed_audit_and_sensitivity/*
-!/completed_audit_and_sensitivity/feature_dictionary.csv
+/resources/*
+!/resources/feature_dictionary.csv
 *.csv
 !templates/*.csv
 !prediction_input_template.csv
-!completed_audit_and_sensitivity/feature_dictionary.csv
+!resources/feature_dictionary.csv
 !figure_code/assets/flow_paths.csv
 !figure_code/assets/flow_styles.csv
 *.xlsx

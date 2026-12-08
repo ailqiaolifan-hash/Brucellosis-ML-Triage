@@ -1,18 +1,29 @@
-# Routine laboratory-based machine learning for brucellosis triage
+# Interpretable machine learning using routine laboratory data for opportunistic identification and clinical triage of human brucellosis
 
-Source-code release for the revised manuscript, **Interpretable machine learning using routine laboratory data for opportunistic identification and clinical triage of human brucellosis**. This archive contains the 10-algorithm benchmark, grouped cross-validation, fold-local Z-score and distance-weighted KNN imputation (k=15), greedy forward selection with the one-standard-error rule, repeated-CV Optuna tuning, frozen-model validation, SHAP, calibration, DCA, complete-case and demographic/control-type subgroup analyses, and R figure code.
+Public companion source code for the manuscript above. The repository reproduces the formal analysis pipeline on authorized private inputs: preprocessing and inflammation indices, fold-local Z-score standardization with distance-weighted KNN imputation (k = 15), comparison of ten machine-learning algorithms, greedy forward feature selection with the one-standard-error rule, Optuna hyperparameter optimization, conditional nested cross-validation, final XGBoost training with internal validation, and ROC / PR / calibration / DCA / SHAP analyses, plus subgroup, ablation and complete-case sensitivity analyses and manuscript figure code.
 
-## Data privacy and scope
+## Requirements
 
-No patient-level records, labels linked to records, clinical metadata, fitted preprocessing objects, model weights, SHAP arrays, individual predictions, fold assignments, or checkpoint files are distributed. In particular, a fitted KNN imputer can contain the underlying training feature matrix. **Do not commit those files or fitted model bundles.** File-level SHA-256 digests in `search_protocol.json` verify the authorized frozen inputs; they are not patient identifiers. The feature dictionary lists variable names and units only. Templates contain headers only. This release does not authorize sharing clinical data; consult the ethics approval, data-sharing rules and journal policy. No license is assigned until the authors confirm publication rights and choose a license.
+- Python 3.12 (archived: 3.12.14) with packages in `formal/requirements_locked.txt`
+- R 4.5 (figures; base `grid` / Cairo devices) and a system font
+- Optional figure QA packages listed in `execution_environment.json` (Pillow, PyMuPDF, pypdf)
 
-## Environment
+```bash
+python -m pip install -r formal/requirements_locked.txt
+```
 
-The archived environment was Python 3.12.14 and R 4.5.0 (CPU). Install the pinned dependencies with `python -m pip install -r formal/requirements_locked.txt`. Figure validation additionally uses Pillow, PyMuPDF and pypdf (see `execution_environment.json`); R uses base grid/Cairo with a locally installed font. The public version does not distribute font binaries. Use Linux or another environment with compatible dependencies. Runtime can be substantial.
+## Input data
 
-## Reproduction with authorized private inputs
+Patient-level data are **not** distributed. Authorized custodians must supply the frozen inputs matching the header-only schemas in `templates/` (see `templates/README.md`). File digests in `formal/benchmark/search_protocol.json` verify the original cohort and locked split/fold files.
 
-This is **not a standalone data-inclusive reproduction bundle**. The original algorithms and checks are intentionally tied to the frozen 1,522-record cohort and its group/fold allocations. The required CSVs and exact column headers are documented in `templates/`. The files must be supplied by an authorized data custodian; a new dataset is not an exact replication and must not be passed off as one. Do not fill the templates with fabricated data.
+Important modelling distinction:
+
+- Preprocessing / KNN donor panel: **43** raw laboratory variables (plus age and sex; six derived inflammation indices are computed from observed counts where defined).
+- Final primary classifier: the **eight** features selected by greedy forward selection with the one-SE rule (after development-set tuning). The eight-feature model does **not** remove the 43-variable KNN donor panel used during imputation.
+
+`patient_key` is the hospital-verified patient linkage key used for grouped cross-validation (`StratifiedGroupKFold`) and clustered bootstrap. ICD classification and patient identity have been verified by the hospital; descriptive ICD fields in clinical metadata are not used for training, feature selection or imputation.
+
+## How to run
 
 ```bash
 python prepare_private_inputs.py --private-input-dir /local/private/frozen_inputs
@@ -20,18 +31,20 @@ BRUCELLOSIS_WORKERS=4 bash formal/run_all.sh
 BVI_FIGURE_FONT='Liberation Sans' bash figure_code/run_figures.sh . figures 600
 ```
 
-The prepare script checks the original hashes for the observed cohort and the three locked split/fold files. `formal/run_all.sh` regenerates benchmark outputs, a verified OOF export, selection and tuning, conditional nested evaluation, final evaluation, sensitivity analyses, descriptive tables and numerical audits. The two additional private input files (clinical metadata and repeat fold assignments) must also be authentic and match the original record keys; they are not published. The source code expects the 43 raw lab inputs, six derived indices, age/sex and the frozen grouping fields. Table 1 uses observed values before imputation. The eight classifier features do not eliminate the 43-variable KNN donor panel. Some historical clinical audit / descriptive files cannot be reconstructed without the hospital's source documentation; the public descriptive script skips absent historical copies rather than inventing them.
+`formal/run_all.sh` runs the formal benchmark, verified OOF export, feature selection and tuning, conditional nested evaluation, final evaluation (ROC/PR/calibration/DCA/SHAP, subgroups, ablations, complete-case), nested/DCA summaries, locked-model checks, descriptive tables and numerical audits. Figure contracts are documented in `figure_code/INPUT_CONTRACT.md`.
 
-The final primary model is selected using development CV; its repeated development OOF estimates are conditional on the selected specification. The conditional nested analysis repeats selection/tuning within outer training partitions for the selected algorithm family. The same-center internal validation set was historically examined; do not claim it is a never-inspected external test set. The optional historical exploratory branch (`BRUCELLOSIS_EXPLORATORY=1`) is separate, is off by default, and is not independent validation or the manuscript primary result. It is included for methodological transparency, without its results. The final model is a single fit, not an ensemble.
-
-## Predict using a locally generated model
-
-After a successful authorized run, `formal/code/predict.py` loads the locally generated model and preprocessing artifact. Its input format is `prediction_input_template.csv` (43 lab variables, age and sex). The example command below uses only your own local authorized input. Do not upload generated predictions or model bundles.
+After an authorized run, predictions with a locally generated model:
 
 ```bash
 python formal/code/predict.py --input /local/private/new_observations.csv --branch primary --output /local/private/predictions.csv
 ```
 
-## Source release changes and validation limits
+Input columns follow `prediction_input_template.csv` (43 labs, age, sex). Do not upload predictions or fitted model objects.
 
-The original model-fitting and evaluation Python sources are retained. Public packaging adds an input installer and a verified ten-model OOF export adapter; `run_all.sh` invokes these derived-export/descriptive stages. Descriptive code skips unavailable legacy clinical-audit copies, and R uses system fonts. The archived extended audit and historical report-production/workbook scripts, private report documents and results are not distributed. Public source packaging was checked for Python syntax, shell syntax, and confidential-file exclusions. The new OOF export adapter was tested against the private archived completed checkpoints: the 10 rankings, 50 fold metrics and 10,720 OOF predictions matched the corresponding archived values within 1e-12. A new full CPU training run and R rendering were not executed as part of packaging. The repository is research code, not a clinical diagnostic device. Before uploading, review `git status --short`, inspect staged contents, and obtain all authors' approval. Git ignore rules reduce accidental commits but are not a substitute for checking staged files.
+### Validation-set role
+
+Model choice, feature selection, imputation settings and thresholds are determined on the **development** set (grouped CV / repeated CV). The same-center **validation** set is used for **performance evaluation** of the locked primary model. It was historically examined and must not be described as a never-inspected external test set; it is not used for choosing the model, parameters, k or threshold (`formal/benchmark/search_protocol.json`, `test_use`).
+
+## Data availability and license
+
+Clinical data remain under institutional control; this release does not authorize redistribution of patient-level records, fitted imputers/models or individual predictions. No license is assigned until the authors confirm publication rights and choose a license.
